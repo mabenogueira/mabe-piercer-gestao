@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2B364A"><meta name="description" content="Gestão pessoal da Mabe Piercer">
+<link rel="manifest" href="manifest.json">
+<title>Mabe Piercer Gestão</title>
+<style>
+:root{--navy:#2B364A;--teal:#21A3A3;--lilac:#BFA7E6;--pink:#F8B7C9;--bg:#f7f8fb;--ink:#273247;--muted:#778196;--line:#e7eaf0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--navy);color:white;padding:22px max(18px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:800;font-size:20px;letter-spacing:.2px}.brand small{display:block;color:#d9dfea;font-size:11px;font-weight:500;letter-spacing:1.5px}
+main{max-width:1100px;margin:auto;padding:18px}.tabs{display:flex;gap:8px;overflow:auto;padding:4px 0 14px;position:sticky;top:0;background:var(--bg);z-index:2}
+button,.tab{border:0;border-radius:12px;padding:10px 14px;background:white;color:var(--navy);font-weight:650;cursor:pointer;box-shadow:0 1px 4px #17243a12}
+.tab.active,button.primary{background:var(--teal);color:white}.tab{white-space:nowrap}
+.panel{display:none}.panel.active{display:block}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 3px 14px #17243a08}
+.metric{font-size:25px;font-weight:800;color:var(--navy);margin-top:5px}.muted{color:var(--muted);font-size:13px}
+h2{font-size:21px;margin:8px 0 16px}h3{font-size:16px;margin:0 0 12px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:10px 0 16px}
+label{font-size:12px;color:var(--muted);display:grid;gap:5px}input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;background:#fff;color:var(--ink)}
+.wide{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.list{display:grid;gap:8px;margin-top:12px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);padding:12px;border-radius:12px;background:white}
+.item strong{display:block}.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:#f1ecfa;color:#67518c}
+.result{background:#f0fbfa;border:1px solid #c9ece9;border-radius:14px;padding:14px;margin-top:12px}
+footer{max-width:1100px;margin:auto;padding:20px;color:var(--muted);font-size:12px}
+@media(max-width:560px){header{align-items:flex-start;flex-direction:column}main{padding:12px}.item{align-items:flex-start;flex-direction:column}}
+@media print{header,.tabs,.no-print,form,.actions,footer{display:none!important}.panel{display:none!important}#catalog.panel{display:block!important}body{background:white}.card,.item{break-inside:avoid}}
+</style></head>
+<body>
+<header><div class="brand">MABE PIERCER <small>GESTÃO DO ESTÚDIO</small></div><div class="muted" style="color:#e2e8f0">Organização, catálogo e precificação</div></header>
+<main>
+<nav class="tabs no-print" id="tabs">
+<button class="tab active" data-tab="home">Visão geral</button><button class="tab" data-tab="products">Joias / Estoque</button><button class="tab" data-tab="pricing">Precificação</button><button class="tab" data-tab="catalog">Catálogo</button><button class="tab" data-tab="clients">Clientes</button><button class="tab" data-tab="agenda">Agenda</button><button class="tab" data-tab="suppliers">Fornecedores</button><button class="tab" data-tab="purchases">Compras</button><button class="tab" data-tab="finance">Financeiro</button><button class="tab" data-tab="backup">Backup</button>
+</nav>
+<section id="home" class="panel active">
+<h2>Olá! Bem-vinda à sua gestão ✨</h2><div class="grid">
+<div class="card"><div class="muted">Itens cadastrados</div><div class="metric" id="mProducts">0</div></div>
+<div class="card"><div class="muted">Clientes</div><div class="metric" id="mClients">0</div></div>
+<div class="card"><div class="muted">Agendamentos futuros</div><div class="metric" id="mAgenda">0</div></div>
+<div class="card"><div class="muted">Saldo registrado</div><div class="metric" id="mBalance">R$ 0,00</div></div>
+</div><div class="card" style="margin-top:14px"><h3>Comece por aqui</h3><p class="muted">Cadastre suas joias e custos. Depois, use a precificação para formar preços e monte seu catálogo para imprimir ou salvar em PDF.</p></div>
+</section>
+<section id="products" class="panel"><h2>Joias e estoque</h2><div class="card"><h3>Novo item</h3><form id="productForm">
+<label>Nome da joia<input name="name" required placeholder="Ex.: Clicker titânio dourado"></label><label>Material<select name="material"><option>Aço</option><option>Titânio</option><option>Prata 925</option><option>Ouro</option><option>Bijuteria</option></select></label>
+<label>Categoria<input name="category" placeholder="Ex.: Clicker, labret, argola"></label><label>Cor<input name="color" placeholder="Dourado, prata..."></label><label>Custo unitário (R$)<input name="cost" type="number" min="0" step=".01" required></label><label>Preço de venda (R$)<input name="price" type="number" min="0" step=".01"></label><label>Quantidade<input name="qty" type="number" min="0" step="1" value="1"></label><label>Estoque mínimo<input name="min" type="number" min="0" step="1" value="2"></label><label class="wide">Foto (URL opcional)<input name="photo" placeholder="https://..."></label><button class="primary wide">Salvar joia</button></form></div><div id="productList" class="list"></div></section>
+<section id="pricing" class="panel"><h2>Calculadora de preços</h2><div class="card"><form id="priceForm">
+<label>Custo da joia (R$)<input name="jewel" type="number" min="0" step=".01" value="15"></label><label>Frete rateado (R$)<input name="shipping" type="number" min="0" step=".01" value="0"></label><label>Embalagem (R$)<input name="pack" type="number" min="0" step=".01" value="1.5"></label><label>Materiais descartáveis (R$)<input name="materials" type="number" min="0" step=".01" value="4"></label><label>Outros custos (R$)<input name="other" type="number" min="0" step=".01" value="0"></label><label>Taxa de pagamento (%)<input name="fee" type="number" min="0" max="100" step=".01" value="3.35"></label><label>Margem desejada (%)<input name="margin" type="number" min="0" max="500" step=".1" value="30"></label><button class="primary wide">Calcular preço</button></form><div id="priceResult" class="result" aria-live="polite">Informe os custos para calcular.</div></div></section>
+<section id="catalog" class="panel"><h2>Catálogo de joias</h2><div class="actions no-print"><button class="primary" onclick="window.print()">Imprimir / Salvar em PDF</button></div><p class="muted">O catálogo usa os itens cadastrados com preço de venda. Para compartilhar, use a opção de impressão do celular e escolha PDF; depois anexe no WhatsApp.</p><div id="catalogList" class="grid"></div></section>
+<section id="clients" class="panel"><h2>Clientes</h2><div class="card"><form id="clientForm"><label>Nome<input name="name" required></label><label>WhatsApp<input name="phone" placeholder="(84) 99999-9999"></label><label class="wide">Observações<textarea name="notes" rows="2"></textarea></label><button class="primary wide">Cadastrar cliente</button></form></div><div id="clientList" class="list"></div></section>
+<section id="agenda" class="panel"><h2>Agendamentos</h2><div class="card"><form id="agendaForm"><label>Cliente<input name="client" required></label><label>Procedimento<input name="service" required placeholder="Ex.: Flat, Daith..."></label><label>Data e hora<input name="when" type="datetime-local" required></label><label>Valor combinado (R$)<input name="value" type="number" min="0" step=".01"></label><button class="primary wide">Adicionar agendamento</button></form></div><div id="agendaList" class="list"></div></section>
+<section id="suppliers" class="panel"><h2>Fornecedores</h2><div class="card"><form id="supplierForm"><label>Nome / empresa<input name="name" required></label><label>Contato<input name="contact"></label><label>Site ou Instagram<input name="link"></label><label class="wide">Observações<textarea name="notes" rows="2"></textarea></label><button class="primary wide">Salvar fornecedor</button></form></div><div id="supplierList" class="list"></div></section>
+<section id="purchases" class="panel"><h2>Controle de compras</h2><div class="card"><form id="purchaseForm"><label>Descrição<input name="description" required></label><label>Fornecedor<input name="supplier"></label><label>Data<input name="date" type="date" required></label><label>Valor total (R$)<input name="value" type="number" min="0" step=".01" required></label><label>Quantidade de unidades<input name="qty" type="number" min="1" value="1"></label><button class="primary wide">Registrar compra</button></form></div><div id="purchaseList" class="list"></div></section>
+<section id="finance" class="panel"><h2>Financeiro</h2><div class="card"><form id="financeForm"><label>Descrição<input name="description" required></label><label>Tipo<select name="type"><option value="in">Entrada</option><option value="out">Saída</option></select></label><label>Categoria<input name="category" placeholder="Venda, material, frete..."></label><label>Valor (R$)<input name="value" type="number" min="0" step=".01" required></label><label>Data<input name="date" type="date" required></label><button class="primary wide">Registrar lançamento</button></form></div><div id="financeSummary" class="result"></div><div id="financeList" class="list"></div></section>
+<section id="backup" class="panel"><h2>Backup e sincronização</h2><div class="card"><p>Esta primeira versão salva os dados localmente neste navegador. Faça backups frequentes para não perder seus registros.</p><div class="actions"><button class="primary" id="exportBtn">Exportar backup</button><label class="no-print">Restaurar backup (.json)<input id="importFile" type="file" accept="application/json"></label></div><p class="muted">A sincronização em nuvem entre aparelhos exige configurar um serviço de banco de dados e autenticação. Ela ainda não está ativada nesta versão; não insira dados sensíveis de clientes até essa etapa.</p></div></section>
+</main><footer>Mabe Piercer Gestão • Versão inicial 0.1 • Seus dados ficam neste navegador.</footer>
+<script>
+const keys=['products','clients','agenda','suppliers','purchases','finance'];
+const db={}; keys.forEach(k=>{try{db[k]=JSON.parse(localStorage.getItem('mabe_'+k)||'[]')}catch{db[k]=[]}});
+const money=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const save=()=>keys.forEach(k=>localStorage.setItem('mabe_'+k,JSON.stringify(db[k])));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function formData(form){return Object.fromEntries(new FormData(form).entries())}
+function addForm(id,key,mapper=x=>x){document.getElementById(id).addEventListener('submit',e=>{e.preventDefault();db[key].unshift(mapper(formData(e.target)));save();e.target.reset();render()})}
+addForm('productForm','products',x=>({...x,id:crypto.randomUUID(),cost:+x.cost,price:+x.price,qty:+x.qty,min:+x.min}));
+addForm('clientForm','clients',x=>({...x,id:crypto.randomUUID()}));
+addForm('agendaForm','agenda',x=>({...x,id:crypto.randomUUID(),value:+x.value}));
+addForm('supplierForm','suppliers',x=>({...x,id:crypto.randomUUID()}));
+addForm('purchaseForm','purchases',x=>({...x,id:crypto.randomUUID(),value:+x.value,qty:+x.qty}));
+addForm('financeForm','finance',x=>({...x,id:crypto.randomUUID(),value:+x.value}));
+function del(key,id){if(confirm('Excluir este registro?')){db[key]=db[key].filter(x=>x.id!==id);save();render()}}
+function rows(key,target,fn){document.getElementById(target).innerHTML=db[key].map(x=>`<div class="item"><div>${fn(x)}</div><button onclick="del('${key}','${x.id}')">Excluir</button></div>`).join('')||'<p class="muted">Nenhum registro cadastrado ainda.</p>'}
+function render(){
+document.getElementById('mProducts').textContent=db.products.length;document.getElementById('mClients').textContent=db.clients.length;
+document.getElementById('mAgenda').textContent=db.agenda.filter(a=>new Date(a.when)>=new Date()).length;
+const bal=db.finance.reduce((s,x)=>s+(x.type==='in'?x.value:-x.value),0);document.getElementById('mBalance').textContent=money(bal);
+rows('products','productList',x=>`<strong>${esc(x.name)}</strong><span class="muted">${esc(x.material)} • ${esc(x.category)} • Estoque: ${x.qty} ${x.qty<=x.min?'<span class="pill">Estoque baixo</span>':''}</span><b>${money(x.price)}</b>`);
+document.getElementById('catalogList').innerHTML=db.products.map(x=>`<div class="card">${x.photo?`<img src="${esc(x.photo)}" style="width:100%;height:130px;object-fit:cover;border-radius:10px">`:''}<h3 style="margin-top:10px">${esc(x.name)}</h3><p class="muted">${esc(x.material)} • ${esc(x.color)}</p><strong>${money(x.price)}</strong></div>`).join('')||'<p class="muted">Cadastre joias para montar seu catálogo.</p>';
+rows('clients','clientList',x=>`<strong>${esc(x.name)}</strong><span class="muted">${esc(x.phone)} ${esc(x.notes)}</span>`);
+rows('agenda','agendaList',x=>`<strong>${esc(x.client)} • ${esc(x.service)}</strong><span class="muted">${new Date(x.when).toLocaleString('pt-BR')} • ${money(x.value)}</span>`);
+rows('suppliers','supplierList',x=>`<strong>${esc(x.name)}</strong><span class="muted">${esc(x.contact)} • ${esc(x.link)}</span>`);
+rows('purchases','purchaseList',x=>`<strong>${esc(x.description)}</strong><span class="muted">${esc(x.supplier)} • ${x.qty} un. • ${money(x.value)} • ${esc(x.date)}</span>`);
+document.getElementById('financeSummary').innerHTML=`Entradas: <b>${money(db.finance.filter(x=>x.type==='in').reduce((s,x)=>s+x.value,0))}</b> &nbsp; Saídas: <b>${money(db.finance.filter(x=>x.type==='out').reduce((s,x)=>s+x.value,0))}</b> &nbsp; Saldo: <b>${money(bal)}</b>`;
+rows('finance','financeList',x=>`<strong>${esc(x.description)} • ${money(x.value)}</strong><span class="muted">${x.type==='in'?'Entrada':'Saída'} • ${esc(x.category)} • ${esc(x.date)}</span>`);
+}
+document.getElementById('priceForm').addEventListener('submit',e=>{e.preventDefault();const x=formData(e.target),cost=['jewel','shipping','pack','materials','other'].reduce((s,k)=>s+(+x[k]||0),0),fee=(+x.fee||0)/100,margin=(+x.margin||0)/100,price=cost*(1+margin)/(1-fee);document.getElementById('priceResult').innerHTML=`<div class="muted">Custo total</div><div class="metric">${money(cost)}</div><p>Preço sugerido para margem de ${x.margin}% e taxa de ${x.fee}%:</p><div class="metric">${money(price)}</div><p class="muted">Lucro estimado após taxa: ${money(price*(1-fee)-cost)}</p>`});
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')}));
+document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),data:db},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-mabe-piercer.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.data||!confirm('A restauração substituirá os dados atuais. Continuar?'))return;keys.forEach(k=>db[k]=Array.isArray(j.data[k])?j.data[k]:[]);save();render();alert('Backup restaurado!')}catch{alert('Arquivo de backup inválido.')}};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script></body></html>
