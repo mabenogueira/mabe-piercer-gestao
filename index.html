@@ -24,6 +24,12 @@ label{font-size:12px;color:var(--muted);display:grid;gap:5px}input,select,textar
 .item strong{display:block}.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:#f1ecfa;color:#67518c}
 .result{background:#f0fbfa;border:1px solid #c9ece9;border-radius:14px;padding:14px;margin-top:12px}
 footer{max-width:1100px;margin:auto;padding:20px;color:var(--muted);font-size:12px}
+
+.photo-field{display:block}
+.photo-preview{min-height:90px;border:1px dashed var(--line);border-radius:12px;padding:10px;display:flex;align-items:center;justify-content:center;text-align:center;background:#fafbfe}
+.photo-preview img{display:block;max-width:100%;max-height:220px;object-fit:contain;border-radius:10px}
+.product-thumb{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line);flex-shrink:0}
+.product-info{display:flex;align-items:center;gap:12px}
 @media(max-width:560px){header{align-items:flex-start;flex-direction:column}main{padding:12px}.item{align-items:flex-start;flex-direction:column}}
 @media print{header,.tabs,.no-print,form,.actions,footer{display:none!important}.panel{display:none!important}#catalog.panel{display:block!important}body{background:white}.card,.item{break-inside:avoid}}
 </style></head>
@@ -43,7 +49,20 @@ footer{max-width:1100px;margin:auto;padding:20px;color:var(--muted);font-size:12
 </section>
 <section id="products" class="panel"><h2>Joias e estoque</h2><div class="card"><h3>Novo item</h3><form id="productForm">
 <label>Nome da joia<input name="name" required placeholder="Ex.: Clicker titânio dourado"></label><label>Material<select name="material"><option>Aço</option><option>Titânio</option><option>Prata 925</option><option>Ouro</option><option>Bijuteria</option></select></label>
-<label>Categoria<input name="category" placeholder="Ex.: Clicker, labret, argola"></label><label>Cor<input name="color" placeholder="Dourado, prata..."></label><label>Custo unitário (R$)<input name="cost" type="number" min="0" step=".01" required></label><label>Preço de venda (R$)<input name="price" type="number" min="0" step=".01"></label><label>Quantidade<input name="qty" type="number" min="0" step="1" value="1"></label><label>Estoque mínimo<input name="min" type="number" min="0" step="1" value="2"></label><label class="wide">Foto (URL opcional)<input name="photo" placeholder="https://..."></label><button class="primary wide">Salvar joia</button></form></div><div id="productList" class="list"></div></section>
+<label>Categoria<input name="category" placeholder="Ex.: Clicker, labret, argola"></label><label>Cor<input name="color" placeholder="Dourado, prata..."></label><label>Custo unitário (R$)<input name="cost" type="number" min="0" step=".01" required></label><label>Preço de venda (R$)<input name="price" type="number" min="0" step=".01"></label><label>Quantidade<input name="qty" type="number" min="0" step="1" value="1"></label><label>Estoque mínimo<input name="min" type="number" min="0" step="1" value="2"></label><div class="wide photo-field">
+<label>Foto da joia</label>
+<div class="actions">
+<button type="button" id="choosePhotoBtn">Escolher da galeria</button>
+<button type="button" id="takePhotoBtn">Tirar foto</button>
+<button type="button" id="removePhotoBtn">Remover foto</button>
+</div>
+<input id="galleryPhoto" type="file" accept="image/*" hidden>
+<input id="cameraPhoto" type="file" accept="image/*" capture="environment" hidden>
+<input type="hidden" name="photo" id="photoData">
+<div id="photoPreview" class="photo-preview muted">Nenhuma foto selecionada.</div>
+<p class="muted">A imagem será reduzida para economizar espaço e salva neste aparelho junto com o cadastro.</p>
+</div>
+<button class="primary wide">Salvar joia</button></form></div><div id="productList" class="list"></div></section>
 <section id="pricing" class="panel"><h2>Calculadora de preços</h2><div class="card"><form id="priceForm">
 <label>Custo da joia (R$)<input name="jewel" type="number" min="0" step=".01" value="15"></label><label>Frete rateado (R$)<input name="shipping" type="number" min="0" step=".01" value="0"></label><label>Embalagem (R$)<input name="pack" type="number" min="0" step=".01" value="1.5"></label><label>Materiais descartáveis (R$)<input name="materials" type="number" min="0" step=".01" value="4"></label><label>Outros custos (R$)<input name="other" type="number" min="0" step=".01" value="0"></label><label>Taxa de pagamento (%)<input name="fee" type="number" min="0" max="100" step=".01" value="3.35"></label><label>Margem desejada (%)<input name="margin" type="number" min="0" max="500" step=".1" value="30"></label><button class="primary wide">Calcular preço</button></form><div id="priceResult" class="result" aria-live="polite">Informe os custos para calcular.</div></div></section>
 <section id="catalog" class="panel"><h2>Catálogo de joias</h2><div class="actions no-print"><button class="primary" onclick="window.print()">Imprimir / Salvar em PDF</button></div><p class="muted">O catálogo usa os itens cadastrados com preço de venda. Para compartilhar, use a opção de impressão do celular e escolha PDF; depois anexe no WhatsApp.</p><div id="catalogList" class="grid"></div></section>
@@ -61,8 +80,57 @@ const money=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:
 const save=()=>keys.forEach(k=>localStorage.setItem('mabe_'+k,JSON.stringify(db[k])));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function formData(form){return Object.fromEntries(new FormData(form).entries())}
+const photoInput=document.getElementById('photoData');
+const photoPreview=document.getElementById('photoPreview');
+function showPhoto(src){
+  photoPreview.innerHTML=src?`<img src="${src}" alt="Prévia da foto da joia">`:'Nenhuma foto selecionada.';
+}
+document.getElementById('choosePhotoBtn').addEventListener('click',()=>document.getElementById('galleryPhoto').click());
+document.getElementById('takePhotoBtn').addEventListener('click',()=>document.getElementById('cameraPhoto').click());
+document.getElementById('removePhotoBtn').addEventListener('click',()=>{
+  photoInput.value='';
+  document.getElementById('galleryPhoto').value='';
+  document.getElementById('cameraPhoto').value='';
+  showPhoto('');
+});
+async function processProductPhoto(file){
+  if(!file)return;
+  if(!file.type.startsWith('image/')){alert('Selecione um arquivo de imagem.');return;}
+  try{
+    const dataUrl=await new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>resolve(reader.result);
+      reader.onerror=()=>reject(new Error('Não foi possível ler a imagem.'));
+      reader.readAsDataURL(file);
+    });
+    const img=await new Promise((resolve,reject)=>{
+      const image=new Image();
+      image.onload=()=>resolve(image);
+      image.onerror=()=>reject(new Error('Imagem inválida.'));
+      image.src=dataUrl;
+    });
+    const max=900,scale=Math.min(1,max/Math.max(img.width,img.height));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(img.width*scale));
+    canvas.height=Math.max(1,Math.round(img.height*scale));
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+    const compressed=canvas.toDataURL('image/jpeg',0.78);
+    if(compressed.length>1500000){alert('A foto ficou muito grande. Tente uma imagem menor.');return;}
+    photoInput.value=compressed;
+    showPhoto(compressed);
+  }catch(err){alert('Não foi possível carregar a foto. Tente novamente.');}
+}
+document.getElementById('galleryPhoto').addEventListener('change',e=>processProductPhoto(e.target.files[0]));
+document.getElementById('cameraPhoto').addEventListener('change',e=>processProductPhoto(e.target.files[0]));
+
 function addForm(id,key,mapper=x=>x){document.getElementById(id).addEventListener('submit',e=>{e.preventDefault();db[key].unshift(mapper(formData(e.target)));save();e.target.reset();render()})}
 addForm('productForm','products',x=>({...x,id:crypto.randomUUID(),cost:+x.cost,price:+x.price,qty:+x.qty,min:+x.min}));
+document.getElementById('productForm').addEventListener('submit',()=>{
+  photoInput.value='';
+  document.getElementById('galleryPhoto').value='';
+  document.getElementById('cameraPhoto').value='';
+  showPhoto('');
+});
 addForm('clientForm','clients',x=>({...x,id:crypto.randomUUID()}));
 addForm('agendaForm','agenda',x=>({...x,id:crypto.randomUUID(),value:+x.value}));
 addForm('supplierForm','suppliers',x=>({...x,id:crypto.randomUUID()}));
@@ -74,7 +142,7 @@ function render(){
 document.getElementById('mProducts').textContent=db.products.length;document.getElementById('mClients').textContent=db.clients.length;
 document.getElementById('mAgenda').textContent=db.agenda.filter(a=>new Date(a.when)>=new Date()).length;
 const bal=db.finance.reduce((s,x)=>s+(x.type==='in'?x.value:-x.value),0);document.getElementById('mBalance').textContent=money(bal);
-rows('products','productList',x=>`<strong>${esc(x.name)}</strong><span class="muted">${esc(x.material)} • ${esc(x.category)} • Estoque: ${x.qty} ${x.qty<=x.min?'<span class="pill">Estoque baixo</span>':''}</span><b>${money(x.price)}</b>`);
+rows('products','productList',x=>`<div class="product-info">${x.photo?`<img class="product-thumb" src="${x.photo}" alt="Foto de ${esc(x.name)}">`:''}<div><strong>${esc(x.name)}</strong><span class="muted">${esc(x.material)} • ${esc(x.category)} • Estoque: ${x.qty} ${x.qty<=x.min?'<span class="pill">Estoque baixo</span>':''}</span><b>${money(x.price)}</b></div></div>`);
 document.getElementById('catalogList').innerHTML=db.products.map(x=>`<div class="card">${x.photo?`<img src="${esc(x.photo)}" style="width:100%;height:130px;object-fit:cover;border-radius:10px">`:''}<h3 style="margin-top:10px">${esc(x.name)}</h3><p class="muted">${esc(x.material)} • ${esc(x.color)}</p><strong>${money(x.price)}</strong></div>`).join('')||'<p class="muted">Cadastre joias para montar seu catálogo.</p>';
 rows('clients','clientList',x=>`<strong>${esc(x.name)}</strong><span class="muted">${esc(x.phone)} ${esc(x.notes)}</span>`);
 rows('agenda','agendaList',x=>`<strong>${esc(x.client)} • ${esc(x.service)}</strong><span class="muted">${new Date(x.when).toLocaleString('pt-BR')} • ${money(x.value)}</span>`);
